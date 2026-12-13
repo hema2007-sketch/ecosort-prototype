@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoAudit ESG — Carbon Accounting &amp; Sustainability Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="css/enterprise.css">
+</head>
+<body>
+
+  <!-- ==================== ECOAUDIT STANDALONE TOP NAVIGATION ==================== -->
+  <header class="ecosystem-topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <div class="brand-mark ecoaudit-mark" id="top-brand-mark"><i class="fa-solid fa-leaf"></i></div>
+        <div class="brand-title-wrap">
+          <h1>
+            <span id="top-brand-title">EcoAudit ESG</span>
+            <span class="badge badge-calculated" style="font-size:0.68rem;">GHG Protocol · SaaS</span>
+          </h1>
+          <p data-i18n="eaSubtitle">Independent Scope 1, 2 &amp; 3 carbon accounting, Excel/CSV auditing &amp; ESG reporting</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-pill demo" id="api-status-pill" title="Backend API connectivity status">
+          <span class="status-dot"></span>
+          <span id="api-status-text" data-i18n="apiOffline">Verified Offline Engine</span>
+        </div>
+
+        <button class="icon-btn" onclick="window.EcoI18n.toggleLang()" title="Switch English / Arabic">
+          <i class="fa-solid fa-language"></i>
+          <span data-i18n="langToggle">عربي</span>
+        </button>
+
+        <button class="profile-chip" onclick="document.getElementById('settings-modal').classList.add('open')">
+          <span class="avatar-circle">EA</span>
+          <span data-i18n="profileRole">Sustainability Admin</span>
+          <i class="fa-solid fa-chevron-down" style="font-size:0.65rem;color:var(--muted);"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       ECOAUDIT ESG — STANDALONE CARBON ACCOUNTING & SaaS PLATFORM
+       ========================================================================= -->
+  <section id="workspace-ecoaudit" class="product-workspace active">
+    <div class="product-context-bar no-print">
+      <div class="context-inner">
+        <div class="context-top-row">
+          <div class="context-identity">
+            <span class="badge badge-calculated"><i class="fa-solid fa-shield-halved"></i> Enterprise Carbon SaaS · GHG Protocol</span>
+            <div>
+              <h2 data-i18n="eaTitle">EcoAudit ESG — Carbon Accounting &amp; Sustainability Intelligence</h2>
+              <div class="context-sub">
+                <span data-i18n="eaSubtitle">Independent Scope 1, 2 &amp; 3 carbon accounting, Excel/CSV auditing &amp; ESG reporting</span>
+                · <strong id="ea-inst-display" style="color:var(--ink);">Egyptian Chinese University (ECU)</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="context-actions">
+            <select id="ea-period-select" class="select-control" onchange="window.EcoAuditUI.loadPreset(this.value)" title="Switch Reporting Period or Organization">
+              <option value="ecu_nov_2026">ECU Campus · Nov 2026 (Current)</option>
+              <option value="ecu_oct_2026">ECU Campus · Oct 2026 (Prior Period)</option>
+              <option value="standalone_factory">Delta Industrial Mfg. (Standalone Corporate)</option>
+            </select>
+
+            <label class="btn" style="padding:0.42rem 0.75rem;cursor:pointer;" title="Toggle optional circular waste diversion feed">
+              <input type="checkbox" id="ea-ecosort-toggle" checked onchange="window.EcoAuditUI.toggleEcoSortFeed(this.checked)">
+              <span style="font-size:0.78rem;">Circular Feed</span>
+            </label>
+
+            <span id="ea-feed-chip" class="badge badge-measured">EcoSort Feed Linked</span>
+
+            <button class="btn btn-sky" onclick="window.EcoAuditUI.switchTab('upload')">
+              <i class="fa-solid fa-file-arrow-up"></i>
+              <span data-i18n="eaUploadBtn">Upload Data</span>
+            </button>
+
+            <button class="btn btn-emerald" onclick="window.EcoAuditUI.switchTab('reports'); setTimeout(() => window.print(), 250);">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span data-i18n="eaExportBtn">Export PDF Report</span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="subnav-tabs ecoaudit-subnav" aria-label="EcoAudit Views">
+          <button class="subnav-btn active" data-tab="overview" onclick="window.EcoAuditUI.switchTab('overview')">
+            <i class="fa-solid fa-chart-pie"></i> <span data-i18n="eaTabOverview">Overview &amp; Analytics</span>
+          </button>
+          <button class="subnav-btn" data-tab="upload" onclick="window.EcoAuditUI.switchTab('upload')">
+            <i class="fa-solid fa-file-excel"></i> <span data-i18n="eaTabUpload">Upload Excel / CSV</span>
+          </button>
+          <button class="subnav-btn" data-tab="ai" onclick="window.EcoAuditUI.switchTab('ai')">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="eaTabAI">AI Intelligence Center</span>
+          </button>
+          <button class="subnav-btn" data-tab="ledger" onclick="window.EcoAuditUI.switchTab('ledger')">
+            <i class="fa-solid fa-scale-balanced"></i> <span data-i18n="eaTabLedger">Audit Ledger</span>
+          </button>
+          <button class="subnav-btn" data-tab="simulator" onclick="window.EcoAuditUI.switchTab('simulator')">
+            <i class="fa-solid fa-sliders"></i> <span data-i18n="eaTabSim">Sustainability Simulator</span>
+          </button>
+          <button class="subnav-btn" data-tab="factors" onclick="window.EcoAuditUI.switchTab('factors')">
+            <i class="fa-solid fa-database"></i> <span data-i18n="eaTabFactors">Factors &amp; GreenMetric</span>
+          </button>
+          <button class="subnav-btn" data-tab="reports" onclick="window.EcoAuditUI.switchTab('reports')">
+            <i class="fa-solid fa-file-contract"></i> <span data-i18n="eaTabReports">ESG Report Generator</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="workspace-body">
+      <!-- SUBVIEW B1: OVERVIEW & 5 ANALYTICS CHARTS -->
+      <div id="ea-panel-overview" class="subview-panel active">
+        <div class="info-strip neutral" id="ea-provenance-banner"></div>
+        <div class="kpi-grid-6" id="ea-kpi-grid"></div>
+
+        <div class="grid-ecoaudit-top">
+          <!-- A: Emissions Breakdown Donut -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-chart-pie" style="color:var(--sky);"></i> Emissions Breakdown (Scope 1, 2 &amp; 3)</div>
+                <div class="card-subtitle">Operational GHG inventory share (kgCO₂e)</div>
+              </div>
+              <span class="badge badge-calculated">GHG Protocol</span>
+            </div>
+            <div class="chart-box"><canvas id="ea-scope-donut"></canvas></div>
+            <div id="ea-scope-empty" class="empty-state hidden">No calculated emissions available for breakdown.</div>
+          </div>
+
+          <!-- B: Carbon Footprint Trends Line -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-chart-line" style="color:var(--sky);"></i> Carbon Footprint Trends (Period Comparison)</div>
+                <div class="card-subtitle">Monthly emissions over time with prior benchmark overlay</div>
+              </div>
+              <span class="badge badge-neutral" id="ea-trend-badge">Series</span>
+            </div>
+            <div class="chart-box"><canvas id="ea-trend-line"></canvas></div>
+            <div id="ea-trend-empty" class="empty-state hidden">Single-period data uploaded. Include 2+ monthly dates in Excel/CSV to display trend curves.</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <!-- C: Emissions by Category Horizontal Bar -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-bars-staggered" style="color:var(--sky);"></i> Emissions by Category</div>
+                <div class="card-subtitle">Electricity, Fuel, Transport, Materials &amp; Waste</div>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="ea-cat-bar"></canvas></div>
+          </div>
+
+          <!-- D: Waste & Recycling Impact -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-recycle" style="color:var(--emerald);"></i> Waste &amp; Recycling Impact</div>
+                <div class="card-subtitle">Generated, recycled, landfill diverted vs residual waste (kg)</div>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="ea-waste-bar"></canvas></div>
+            <div id="ea-waste-empty" class="empty-state hidden">No waste stream data in active standalone dataset.</div>
+          </div>
+
+          <!-- E: Carbon Hotspots -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-fire" style="color:var(--red);"></i> Carbon Hotspots (Ranked)</div>
+                <div class="card-subtitle">Click any source to inspect calculation trace</div>
+              </div>
+            </div>
+            <div id="ea-hotspots-list" style="display:flex;flex-direction:column;gap:0.6rem;max-height:255px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBVIEW B2: 11-STAGE EXCEL / CSV UPLOAD WORKFLOW -->
+      <div id="ea-panel-upload" class="subview-panel">
+        <div class="wizard-stepper">
+          <div class="wizard-step active" id="wiz-step-1"><span class="step-circle">1</span> Upload Excel / CSV</div>
+          <div class="wizard-step" id="wiz-step-2"><span class="step-circle">2</span> Parse &amp; Row Preview</div>
+          <div class="wizard-step" id="wiz-step-3"><span class="step-circle">3</span> Detect &amp; Map Columns</div>
+          <div class="wizard-step" id="wiz-step-4"><span class="step-circle">4</span> Unit &amp; Quality Audit</div>
+          <div class="wizard-step" id="wiz-step-5"><span class="step-circle">5</span> Calculate &amp; Update ESG</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i class="fa-solid fa-cloud-arrow-up" style="color:var(--emerald);"></i> Enterprise Data Onboarding (.xlsx, .xls, .csv)</div>
+              <div class="card-subtitle">Upload utility bills, fleet fuel logs, purchased materials, or waste manifests</div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button class="btn" onclick="window.EcoAuditUI.downloadSampleTemplate('university')"><i class="fa-solid fa-download"></i> University Template (.csv)</button>
+              <button class="btn" onclick="window.EcoAuditUI.downloadSampleTemplate('factory')"><i class="fa-solid fa-download"></i> Factory Template (.csv)</button>
+              <button class="btn btn-soft-green" onclick="window.EcoAuditUI.loadSampleDirectly('university')"><i class="fa-solid fa-vial"></i> Test Sample Upload Now</button>
+            </div>
+          </div>
+
+          <div class="dropzone" id="upload-dropzone">
+            <input type="file" id="upload-file-input" class="sr-only" accept=".csv,.xlsx,.xls,text/csv">
+            <div class="dropzone-icon"><i class="fa-solid fa-file-excel"></i></div>
+            <h3 style="font-size:1.05rem;font-weight:700;color:var(--ink);">Drag &amp; drop Excel or CSV activity file here</h3>
+            <p style="font-size:0.83rem;color:var(--muted);margin:0.35rem 0 1rem;">
+              Supports <strong>.xlsx</strong>, <strong>.xls</strong>, and <strong>.csv</strong> · Required fields: Activity/Utility, Quantity, Unit (kWh, MWh, litre, gallon, m3, kg, tonne, km).
+            </p>
+            <button type="button" class="btn btn-emerald" onclick="event.stopPropagation(); document.getElementById('upload-file-input').click();">
+              <i class="fa-solid fa-folder-open"></i> Browse Files
+            </button>
+          </div>
+
+          <div id="upload-error-box" class="info-strip amber hidden" style="margin-top:1rem;border-color:#FECACA;background:var(--red-soft);color:var(--red-ink);"></div>
+        </div>
+
+        <!-- Staging, Mapping, Preview & Data Quality Card -->
+        <div id="upload-staging-area" class="hidden" style="display:flex;flex-direction:column;gap:1.25rem;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-table-columns" style="color:var(--sky);"></i> Column Mapping &amp; Organization Metadata</div>
+                <div class="card-subtitle" id="upload-file-meta">Ready</div>
+              </div>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+                <div id="upload-sheet-wrap" class="hidden">
+                  <select id="upload-sheet-select" class="select-control" onchange="window.EcoAuditUI.switchExcelSheet(this.value)"></select>
+                </div>
+                <select id="upload-country-select" class="select-control" title="Grid Emission Factor Region">
+                  <option value="Egypt">Egypt Grid Factor (0.570 kgCO₂e/kWh)</option>
+                  <option value="UK">UK DEFRA Grid Factor (0.20705 kgCO₂e/kWh)</option>
+                </select>
+                <input id="upload-org-input" type="text" class="select-control" placeholder="Organization Name (Optional)">
+              </div>
+            </div>
+
+            <div class="mapping-grid" id="upload-mapping-grid"></div>
+
+            <div style="margin-top:1.15rem;">
+              <div style="font-size:0.82rem;font-weight:700;color:var(--ink);margin-bottom:0.5rem;">Raw Row Preview (First 12 Rows)</div>
+              <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+                <table class="data-table">
+                  <thead id="upload-preview-thead"></thead>
+                  <tbody id="upload-preview-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-list-check" style="color:var(--emerald);"></i> Pre-Flight Data Quality &amp; Unit Validation</div>
+                <div class="card-subtitle">Invalid units, missing values, duplicates, and unsupported rows are flagged explicitly — never silently discarded</div>
+              </div>
+              <button class="btn btn-emerald" onclick="window.EcoAuditUI.confirmAndCalculateImport()">
+                <i class="fa-solid fa-calculator"></i> Confirm Import &amp; Calculate Emissions
+              </button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.75rem;margin-bottom:1rem;" id="dq-summary-cards"></div>
+            <div id="dq-flagged-rows"></div>
+
+            <div id="upload-processing-box" class="hidden" style="margin-top:1rem;padding:0.9rem;border:1px solid #BAE6FD;background:var(--cyan-soft);border-radius:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;color:var(--sky-ink);margin-bottom:0.4rem;">
+                <span id="upload-proc-text">Processing...</span>
+                <span><i class="fa-solid fa-gear fa-spin"></i></span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="upload-proc-bar" style="width:0%;background:var(--sky);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBVIEW B3: AI INTELLIGENCE CENTER -->
+      <div id="ea-panel-ai" class="subview-panel">
+        <div class="ai-layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-robot" style="color:var(--sky);"></i> Ask EcoAudit AI Sustainability Analyst</div>
+                <div class="card-subtitle">Answers strictly grounded in active calculation results, hotspots &amp; documented assumptions</div>
+              </div>
+              <span class="badge badge-calculated">Zero Math Hallucination</span>
+            </div>
+
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+              <button class="btn" style="font-size:0.75rem;padding:0.35rem 0.65rem;" onclick="window.EcoAuditUI.askAIAnalyst('Why did our emissions change this month?')">Why did our emissions change?</button>
+              <button class="btn" style="font-size:0.75rem;padding:0.35rem 0.65rem;" onclick="window.EcoAuditUI.askAIAnalyst('What is our largest hotspot and how do we cut it?')">Largest hotspot &amp; reduction?</button>
+              <button class="btn" style="font-size:0.75rem;padding:0.35rem 0.65rem;" onclick="window.EcoAuditUI.askAIAnalyst('Audit our data quality and missing gaps')">Data quality &amp; gaps?</button>
+              <button class="btn" style="font-size:0.75rem;padding:0.35rem 0.65rem;" onclick="window.EcoAuditUI.askAIAnalyst('Summarize executive performance')">Executive summary</button>
+            </div>
+
+            <div class="ai-chat-feed" id="ea-ai-chat-feed">
+              <div class="ai-msg assistant">
+                <strong style="font-size:0.84rem;color:var(--sky-dark);">EcoAudit Intelligence Analyst</strong>
+                <p style="font-size:0.82rem;margin-top:0.25rem;color:var(--slate);">
+                  Ask any question about active Scope 1/2/3 totals, period variance, data completeness, or decarbonization levers. Every answer cites retrieved emission records and states assumptions explicitly.
+                </p>
+              </div>
+            </div>
+
+            <form onsubmit="event.preventDefault(); window.EcoAuditUI.askAIAnalyst();" style="display:flex;gap:0.55rem;margin-top:0.9rem;">
+              <input id="ea-ai-question-input" type="text" class="select-control" style="flex:1;cursor:text;" placeholder="e.g. Why did our emissions increase this month?">
+              <button type="submit" class="btn btn-sky"><i class="fa-solid fa-paper-plane"></i> Analyze</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-lightbulb" style="color:var(--emerald);"></i> Structured Reduction Recommendations</div>
+                <div class="card-subtitle">Ranked strategies with evidence, financial bounds, confidence &amp; limitations</div>
+              </div>
+            </div>
+            <div id="ea-ai-recommendations" style="display:flex;flex-direction:column;gap:0.9rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBVIEW B4: AUDIT LEDGER -->
+      <div id="ea-panel-ledger" class="subview-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i class="fa-solid fa-book" style="color:var(--sky);"></i> Enterprise Calculation &amp; Provenance Ledger</div>
+              <div class="card-subtitle">Every carbon figure traces to source record, physical conversion, emission factor ID, formula &amp; timestamp</div>
+            </div>
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+              <input id="ea-ledger-search" type="search" class="select-control" placeholder="Search source, factor or scope...">
+              <select id="ea-ledger-filter" class="select-control">
+                <option value="all">All Trace Records</option>
+                <option value="op">Operational GHG (Scope 1/2/3)</option>
+                <option value="av">Circular Avoided Credits</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Scope &amp; Source</th>
+                  <th>Activity &amp; Record</th>
+                  <th>Quantity</th>
+                  <th>Calculation Formula</th>
+                  <th>Emission Factor</th>
+                  <th>Result</th>
+                  <th>Lineage</th>
+                </tr>
+              </thead>
+              <tbody id="ea-ledger-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card hidden" id="ea-review-section">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i class="fa-solid fa-circle-exclamation" style="color:var(--amber);"></i> Flagged, Unsupported &amp; Rejected Upload Rows</div>
+              <div class="card-subtitle">Preserved transparently outside emission totals so nothing is silently discarded</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Row</th><th>Activity</th><th>Input Qty &amp; Unit</th><th>Status</th><th>Audit Reason</th></tr>
+              </thead>
+              <tbody id="ea-review-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBVIEW B5: INTERACTIVE SUSTAINABILITY SIMULATOR -->
+      <div id="ea-panel-simulator" class="subview-panel">
+        <div class="info-strip amber">
+          <div>
+            <strong><i class="fa-solid fa-flask"></i> Hypothetical What-If Scenario Sandbox:</strong>
+            Simulated emissions cuts and savings are projections based on documented tariffs &amp; engineering parameters — never presented as historical measured results.
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn" onclick="window.EcoAuditUI.applySimPreset('pilot')">Pilot (10 Bins)</button>
+            <button class="btn" onclick="window.EcoAuditUI.applySimPreset('baseline')">Current Baseline</button>
+            <button class="btn btn-emerald" onclick="window.EcoAuditUI.applySimPreset('netzero')">2027 Target Roadmap</button>
+          </div>
+        </div>
+
+        <div class="sim-layout">
+          <div class="card" style="display:flex;flex-direction:column;gap:0.75rem;">
+            <div class="card-title"><i class="fa-solid fa-sliders" style="color:var(--emerald);"></i> Decarbonization Levers</div>
+
+            <div class="slider-block">
+              <div class="slider-head"><span>1. Renewable Electricity Adoption (Solar PV)</span><span class="slider-val-pill ltr-num" id="lbl-sim-solar">0%</span></div>
+              <input type="range" id="sim-solar" min="0" max="60" step="5" value="0" oninput="window.EcoAuditUI.runSimulator()">
+            </div>
+            <div class="slider-block">
+              <div class="slider-head"><span>2. Electricity Consumption Efficiency Reduction</span><span class="slider-val-pill ltr-num" id="lbl-sim-elec-cut">0%</span></div>
+              <input type="range" id="sim-elec-cut" min="0" max="35" step="5" value="0" oninput="window.EcoAuditUI.runSimulator()">
+            </div>
+            <div class="slider-block">
+              <div class="slider-head"><span>3. Waste Recycling Rate Boost</span><span class="slider-val-pill ltr-num" id="lbl-sim-waste-boost">+0%</span></div>
+              <input type="range" id="sim-waste-boost" min="0" max="50" step="5" value="0" oninput="window.EcoAuditUI.runSimulator()">
+            </div>
+            <div class="slider-block">
+              <div class="slider-head"><span>4. Transportation &amp; Fleet Route Optimization</span><span class="slider-val-pill ltr-num" id="lbl-sim-transport-cut">0%</span></div>
+              <input type="range" id="sim-transport-cut" min="0" max="50" step="5" value="0" oninput="window.EcoAuditUI.runSimulator()">
+            </div>
+            <div class="slider-block">
+              <div class="slider-head"><span>5. Low-Carbon Supplier Shift (Scope 3 Materials)</span><span class="slider-val-pill ltr-num" id="lbl-sim-supplier-cut">0%</span></div>
+              <input type="range" id="sim-supplier-cut" min="0" max="30" step="5" value="0" oninput="window.EcoAuditUI.runSimulator()">
+            </div>
+            <div class="slider-block">
+              <div class="slider-head"><span>6. Circular Sorting Scale (Optional Feed)</span><span class="slider-val-pill ltr-num" id="lbl-sim-bins">26 bins</span></div>
+              <input type="range" id="sim-bins" min="0" max="60" step="2" value="26" oninput="window.EcoAuditUI.runSimulator()">
+              <div class="slider-head" style="margin-top:0.6rem;"><span>PET → 3D Filament Upcycling Share</span><span class="slider-val-pill ltr-num" id="lbl-sim-filament">10%</span></div>
+              <input type="range" id="sim-filament" min="0" max="60" step="5" value="10" oninput="window.EcoAuditUI.runSimulator()">
+            </div>
+            <div class="slider-block">
+              <label for="sim-investment" style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:0.35rem;">Optional Custom Investment / CAPEX (EGP)</label>
+              <input type="number" id="sim-investment" class="select-control" style="width:100%;cursor:text;" placeholder="Leave blank for extra Smart Basket CAPEX (12k/bin)" oninput="window.EcoAuditUI.runSimulator()">
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:1.25rem;">
+            <div class="grid-3">
+              <div class="kpi-card">
+                <div class="kpi-label">Baseline (Monthly)</div>
+                <div class="kpi-value ltr-num" id="sim-out-base">0</div>
+                <div class="kpi-unit">kgCO₂e</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Projected Emissions</div>
+                <div class="kpi-value ltr-num" id="sim-out-proj" style="color:var(--emerald);">0</div>
+                <div class="kpi-unit">kgCO₂e</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Est. Operational Cut</div>
+                <div class="kpi-value ltr-num" id="sim-out-cut" style="font-size:1.25rem;color:var(--sky-dark);">0</div>
+                <div class="kpi-unit">kgCO₂e/mo</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Est. Financial Savings</div>
+                <div class="kpi-value ltr-num" id="sim-out-sav" style="font-size:1.18rem;color:var(--emerald-dark);">0</div>
+                <div class="kpi-unit">Incremental / mo</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Investment Cost</div>
+                <div class="kpi-value ltr-num" id="sim-out-inv" style="font-size:1.18rem;">—</div>
+                <div class="kpi-unit">CAPEX Basis</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Est. Payback Period</div>
+                <div class="kpi-value ltr-num" id="sim-out-payback" style="color:var(--amber);">—</div>
+                <div class="kpi-unit">When calculable</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Baseline vs. Projected Monthly Emissions (kgCO₂e)</div>
+                  <div class="card-subtitle">Hypothetical comparison — does not alter audited records</div>
+                </div>
+                <span class="badge badge-estimated">Hypothetical</span>
+              </div>
+              <div class="chart-box"><canvas id="ea-sim-chart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBVIEW B6: FACTORS & UI GREENMETRIC MAPPING -->
+      <div id="ea-panel-factors" class="subview-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i class="fa-solid fa-ranking-star" style="color:var(--emerald);"></i> University UI GreenMetric Indicators Mapping (Transparent Completeness)</div>
+              <div class="card-subtitle">Distinguishes actively metered campus indicators vs unmeasured indicators — never claims unverified rankings or certification</div>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;background:var(--bg-canvas);">
+              <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+                <strong>EC — Energy &amp; Climate (21% wt)</strong>
+                <span class="badge badge-measured">Metered</span>
+              </div>
+              <p style="font-size:0.8rem;color:var(--muted);">Per-capita operational footprint tracked (<code>0.317 tCO₂e/capita</code>) with Egypt grid electricity &amp; renewable solar scenario modeling.</p>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;background:var(--bg-canvas);">
+              <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+                <strong>WS — Waste Management (18% wt)</strong>
+                <span class="badge badge-calculated">Circular Feed</span>
+              </div>
+              <p style="font-size:0.8rem;color:var(--muted);">Organic treatment (468 kg/mo), inorganic recycling (1,690 kg/mo), 3D filament upcycling, and diversion rate tracking (48.0%).</p>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;background:var(--bg-canvas);">
+              <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+                <strong>TR / WR / SI — Remaining Criteria</strong>
+                <span class="badge badge-estimated">Partial / Unmetered</span>
+              </div>
+              <p style="font-size:0.8rem;color:var(--muted);">Shuttle diesel &amp; admin petrol logged (Scope 1). Water conservation &amp; green campus area (SI) require external facility uploads.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i class="fa-solid fa-database" style="color:var(--sky);"></i> Documented Operational Emission Factor Registry</div>
+              <div class="card-subtitle">Authoritative versioned factors loaded in deterministic Python &amp; browser calculation engines</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Factor ID</th><th>Scope &amp; Category</th><th>Factor Value</th><th>Source &amp; Year</th><th>Region</th><th>Classification</th></tr>
+              </thead>
+              <tbody id="ea-factors-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBVIEW B7: ESG REPORT GENERATOR -->
+      <div id="ea-panel-reports" class="subview-panel">
+        <div class="card no-print">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i class="fa-solid fa-file-contract" style="color:var(--emerald);"></i> Executive Sustainability &amp; Carbon Report Generator</div>
+              <div class="card-subtitle">Generates an A4 print-ready institutional ESG report without unverified certification claims</div>
+            </div>
+            <div style="display:flex;gap:0.6rem;">
+              <button class="btn" onclick="window.EcoAuditUI.exportAuditJson()"><i class="fa-solid fa-code"></i> Export JSON Bundle</button>
+              <button class="btn btn-emerald" onclick="window.print()"><i class="fa-solid fa-print"></i> Export / Print PDF Report</button>
+            </div>
+          </div>
+        </div>
+
+        <article class="report-sheet" id="esg-report-sheet">
+          <div class="report-section" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+            <div>
+              <div style="font-size:0.75rem;font-weight:700;color:var(--emerald);text-transform:uppercase;letter-spacing:0.06em;">EcoAudit ESG — Carbon Intelligence Report</div>
+              <h2 style="font-size:1.5rem;font-weight:800;color:var(--ink);margin-top:0.2rem;" id="rep-inst-name">Egyptian Chinese University (ECU)</h2>
+              <p style="font-size:0.84rem;color:var(--muted);" id="rep-period">Reporting Period</p>
+            </div>
+            <div style="text-align:end;">
+              <span class="badge badge-neutral">Non-Certified Management Inventory</span>
+              <div style="font-size:0.74rem;color:var(--muted);margin-top:0.35rem;">Deterministic GHG Protocol Accounting</div>
+            </div>
+          </div>
+
+          <div class="report-section">
+            <h3 style="font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:0.4rem;">1. Executive Summary</h3>
+            <p style="font-size:0.85rem;color:var(--slate);line-height:1.65;" id="rep-exec-summary"></p>
+          </div>
+
+          <div class="report-section">
+            <h3 style="font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:0.55rem;">2. Scope 1, 2 &amp; 3 Operational Footprint Breakdown</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Boundary</th><th>Emissions (kgCO₂e)</th><th>Share</th><th>Data Classification</th></tr></thead>
+                <tbody id="rep-scope-rows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="report-section">
+            <h3 style="font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:0.4rem;">3. Data Quality, Completeness &amp; Emission Factor References</h3>
+            <p style="font-size:0.84rem;color:var(--slate);margin-bottom:0.45rem;" id="rep-dq-text"></p>
+            <p style="font-size:0.8rem;color:var(--muted);"><strong>Primary Factor References:</strong> Ember/IEA Egypt Grid Benchmark (2025, 0.570 kgCO₂e/kWh); UK DESNZ/DEFRA Conversion Factors (2024); US EPA WARM (2024, strictly separated avoided circular credit ledger).</p>
+          </div>
+
+          <div class="report-section">
+            <h3 style="font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:0.45rem;">4. Prioritized Sustainability Recommendations</h3>
+            <ul style="margin-inline-start:1.25rem;font-size:0.84rem;color:var(--slate);display:flex;flex-direction:column;gap:0.4rem;" id="rep-recs-list"></ul>
+          </div>
+
+          <div class="report-section">
+            <h3 style="font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:0.4rem;">5. Scenario Simulation &amp; Methodology Limitations</h3>
+            <p style="font-size:0.84rem;color:var(--slate);margin-bottom:0.4rem;" id="rep-sim-note"></p>
+            <p style="font-size:0.78rem;color:var(--muted);"><strong>Disclaimer:</strong> Avoided emissions from material recovery are accounted separately and never netted directly against facility operational Scope 1/2/3 totals. This report is an internal management and academic planning assessment, not an accredited third-party assurance certificate.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Audit Ledger 12-Field Lineage Modal -->
+  <div class="modal-backdrop" id="ea-trace-modal" onclick="window.EcoAuditUI.closeTraceModal()">
+    <div class="modal-panel wide" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3 style="font-size:1.1rem;font-weight:700;color:var(--ink);"><i class="fa-solid fa-magnifying-glass-chart" style="color:var(--sky);"></i> Full 12-Point Calculation Trace &amp; Audit Provenance</h3>
+        <button class="icon-btn" onclick="window.EcoAuditUI.closeTraceModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="ea-trace-body"></div>
+    </div>
+  </div>
+
+  <!-- Settings / Quick Workspace Modal -->
+  <div class="modal-backdrop" id="settings-modal" onclick="this.classList.remove('open')">
+    <div class="modal-panel" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3 style="font-size:1.08rem;font-weight:700;color:var(--ink);"><i class="fa-solid fa-sliders"></i> EcoAudit ESG Preferences</h3>
+        <button class="icon-btn" onclick="document.getElementById('settings-modal').classList.remove('open')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.9rem;font-size:0.84rem;">
+        <div>
+          <strong>FastAPI Calculation Backend:</strong> <span class="code-formula">http://127.0.0.1:8000</span>
+          <div style="font-size:0.76rem;color:var(--muted);margin-top:0.2rem;">Run the local FastAPI backend to connect the Python Decimal engine; otherwise Verified Offline Deterministic mode executes transparently in the browser.</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem;border:1px solid var(--border);border-radius:10px;">
+          <span>Interface Language (English / Arabic RTL)</span>
+          <button class="btn" onclick="window.EcoI18n.toggleLang()"><i class="fa-solid fa-language"></i> Toggle AR / EN</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem;border:1px solid var(--border);border-radius:10px;">
+          <span>Load Standalone Corporate Sample (Factory)</span>
+          <button class="btn btn-sky" onclick="window.EcoAuditUI.loadPreset('standalone_factory'); document.getElementById('settings-modal').classList.remove('open');">Load Standalone Factory</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <footer class="site-footer no-print">
+    <strong>EcoAudit ESG</strong> — Deterministic Carbon Accounting, AI Decarbonization &amp; ESG Reporting Platform
+  </footer>
+
+  <script src="js/enterprise-i18n.js"></script>
+  <script src="js/carbon-core.js"></script>
+  <script src="js/ecoaudit-ui.js"></script>
+  <script>
+    window.EcoToast = {
+      show(message, type = "success") {
+        const stack = document.getElementById("toast-stack");
+        if (!stack) return;
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        const icon = type === "error" ? "fa-circle-xmark" : type === "warn" ? "fa-triangle-exclamation" : type === "info" ? "fa-circle-info" : "fa-circle-check";
+        el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+        stack.appendChild(el);
+        setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 250); }, 3400);
+      }
+    };
+
+    window.onEcosystemLangChange = function () {
+      window.EcoAuditUI.renderAll();
+    };
+
+    (function boot() {
+      window.EcoI18n.init();
+      window.EcoAuditUI.init();
+
+      const params = new URLSearchParams(window.location.search);
+      const dataset = params.get("dataset") || params.get("preset") || "";
+      const subtab = params.get("tab") || "";
+      if (dataset === "standalone_factory" || dataset === "ecu_oct_2026" || dataset === "ecu_nov_2026") {
+        window.EcoAuditUI.loadPreset(dataset);
+      }
+      if (subtab) {
+        window.EcoAuditUI.switchTab(subtab);
+      }
+    })();
+  </script>
+</body>
+</html>
